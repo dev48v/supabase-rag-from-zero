@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TechFromZero - Day 46 - Supabase RAG</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 100vw; height: 100vh; background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #f1f5f9; display: flex; overflow: hidden; }
+  .left { width: 45%; padding: 5% 4%; display: flex; flex-direction: column; justify-content: center; }
+  .series-badge { display: inline-block; background: linear-gradient(90deg, #6d28d9, #7c3aed); color: #fff; font-size: 18px; font-weight: 700; letter-spacing: 3px; padding: 10px 24px; border-radius: 30px; margin-bottom: 28px; width: fit-content; }
+  .day-number { font-size: 120px; font-weight: 900; background: linear-gradient(90deg, #a78bfa, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1; margin-bottom: 12px; }
+  .tech-name { font-size: 52px; font-weight: 700; color: #f8fafc; margin-bottom: 8px; }
+  .project-name { font-size: 23px; color: #94a3b8; margin-bottom: 36px; }
+  .tag-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .tag { background: rgba(124, 58, 237, 0.12); border: 1px solid rgba(124, 58, 237, 0.3); color: #a78bfa; font-size: 18px; font-weight: 600; padding: 8px 20px; border-radius: 8px; }
+  .right { flex: 1; padding: 5% 4% 5% 2%; display: flex; flex-direction: column; justify-content: center; }
+  .arch-title { font-size: 20px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #a78bfa; margin-bottom: 28px; }
+  .arch-flow { display: flex; align-items: center; flex-wrap: nowrap; gap: 0; margin-bottom: 44px; }
+  .arch-box { background: rgba(30, 41, 59, 0.8); border: 1.5px solid rgba(124, 58, 237, 0.3); border-radius: 14px; padding: 14px 14px; text-align: center; min-width: 92px; }
+  .arch-box .label { font-size: 13px; color: #94a3b8; margin-bottom: 6px; }
+  .arch-box .name { font-size: 18px; font-weight: 700; color: #e2e8f0; }
+  .arch-arrow { color: #a78bfa; font-size: 30px; padding: 0 7px; font-weight: 700; }
+  .steps-title { font-size: 20px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #a78bfa; margin-bottom: 20px; }
+  .step-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; }
+  .step-list li { font-size: 18px; color: #cbd5e1; display: flex; align-items: center; gap: 12px; }
+  .step-num { background: linear-gradient(135deg, #6d28d9, #7c3aed); color: #fff; font-size: 15px; font-weight: 700; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .footer-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 6px; background: linear-gradient(90deg, #6d28d9, #7c3aed, #6d28d9); }
+  .github-url { position: absolute; bottom: 24px; right: 48px; font-size: 18px; color: #64748b; font-weight: 600; }
+  .beginner-badge { position: absolute; top: 32px; right: 48px; background: rgba(124, 58, 237, 0.1); border: 1px solid rgba(124, 58, 237, 0.3); color: #a78bfa; font-size: 16px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 8px 20px; border-radius: 24px; }
+</style>
+</head>
+<body>
+  <div class="beginner-badge">🎯 Beginner Guide</div>
+  <div class="left">
+    <div class="series-badge">🚀 TechFromZero Series</div>
+    <div class="day-number">DAY 46</div>
+    <div class="tech-name">Supabase RAG</div>
+    <div class="project-name">Chat with your docs — production RAG</div>
+    <div class="tag-row">
+      <span class="tag">Supabase</span>
+      <span class="tag">pgvector</span>
+      <span class="tag">RAG</span>
+      <span class="tag">LLM</span>
+    </div>
+  </div>
+  <div class="right">
+    <div class="arch-title">📐 RAG Flow</div>
+    <div class="arch-flow">
+      <div class="arch-box"><small>Ask</small><br><strong>Question</strong></div>
+      <span class="arch-arrow">→</span>
+      <div class="arch-box"><small>Supabase</small><br><strong>Retrieve</strong></div>
+      <span class="arch-arrow">→</span>
+      <div class="arch-box"><small>Context</small><br><strong>Top chunks</strong></div>
+      <span class="arch-arrow">→</span>
+      <div class="arch-box"><small>LLM</small><br><strong>Answer</strong></div>
+    </div>
+    <div class="steps-title">🧱 Built Step by Step</div>
+    <ul class="step-list">
+      <li><span class="step-num">1</span> Supabase + pgvector on</li>
+      <li><span class="step-num">2</span> docs table + match RPC</li>
+      <li><span class="step-num">3</span> Free local embeddings</li>
+      <li><span class="step-num">4</span> Ingest: chunk + store</li>
+      <li><span class="step-num">5</span> Retrieve closest chunks</li>
+      <li><span class="step-num">6</span> LLM answers from context</li>
+      <li><span class="step-num">7</span> Chat UI with sources</li>
+      <li><span class="step-num">8</span> Grounding kills hallucination</li>
+    </ul>
+  </div>
+  <div class="footer-bar"></div>
+  <div class="github-url">🧠 dev48v.infy.uk/tech/day46-supabase-rag.html</div>
+</body>
+</html>
