@@ -1,0 +1,27 @@
+{
+  "name": "supabase-rag-from-zero",
+  "version": "1.0.0",
+  "description": "Chat with your own documents — production RAG with Supabase pgvector, free local embeddings, and an LLM answer step.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "ingest": "tsx src/ingest.ts"
+  },
+  "keywords": ["rag", "supabase", "pgvector", "embeddings", "llm", "chat-with-docs"],
+  "author": "dev48v",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "@supabase/supabase-js": "^2.47.10",
+    "@xenova/transformers": "^2.17.2",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
