@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- STEP 7 — chat UI. Asks /api/chat, shows the grounded answer + the chunks it used. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chat with your docs · Supabase RAG from zero</title>
+  <style>
+    :root { --accent:#7c3aed; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:#e2e8f0; font-family:-apple-system,"Segoe UI",system-ui,sans-serif;
+      background:radial-gradient(1100px 560px at 50% -10%, #3b0764 0%, #0f172a 55%, #0f172a 100%); }
+    .wrap { max-width:720px; margin:0 auto; padding:56px 20px 40px; }
+    h1 { font-size:28px; margin:0 0 6px; } h1 .d { color:var(--accent); }
+    p.sub { color:#94a3b8; margin:0 0 24px; }
+    form { display:flex; gap:10px; }
+    input { flex:1; padding:14px 16px; font-size:16px; border-radius:12px; border:1px solid #334155; background:#1e293b; color:#fff; outline:none; }
+    input:focus { border-color:var(--accent); }
+    button { padding:14px 22px; font-weight:700; border:0; border-radius:12px; cursor:pointer; background:var(--accent); color:#fff; }
+    .chips { margin:12px 0 0; display:flex; flex-wrap:wrap; gap:8px; }
+    .chip { font-size:13px; padding:6px 12px; border-radius:999px; cursor:pointer; background:#1e293b; border:1px solid #334155; color:#cbd5e1; }
+    .chip:hover { border-color:var(--accent); color:#fff; }
+    .answer { margin-top:24px; background:#1e293b; border:1px solid #334155; border-radius:14px; padding:18px; line-height:1.6; display:none; }
+    .answer.show { display:block; animation:f .3s ease-out; }
+    @keyframes f { from { opacity:0; transform:translateY(6px);} to { opacity:1; } }
+    .src { margin-top:14px; }
+    .src h4 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--accent); margin:0 0 8px; }
+    .src div { font-size:13px; color:#94a3b8; border-left:3px solid #475569; padding:4px 10px; margin-bottom:6px; }
+    footer { text-align:center; margin-top:40px; } footer a { color:#64748b; font-size:13px; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Chat with your docs<span class="d">.</span></h1>
+    <p class="sub">Ask a question. The app retrieves the most relevant chunks from Supabase, then an LLM answers using only those — grounded, with sources.</p>
+    <form id="f">
+      <input id="q" placeholder="What is RAG? How does Day 46 work?" autocomplete="off" />
+      <button type="submit">Ask</button>
+    </form>
+    <div class="chips" id="chips">
+      <span class="chip">What is RAG?</span>
+      <span class="chip">Why does chunk size matter?</span>
+      <span class="chip">What stops it from hallucinating?</span>
+      <span class="chip">What embedding model is used?</span>
+    </div>
+    <div class="answer" id="answer"></div>
+    <footer><a href="https://dev48v.infy.uk">&larr; Back to dev48v.infy.uk</a></footer>
+  </div>
+  <script>
+    const f = document.getElementById("f"), q = document.getElementById("q"), ans = document.getElementById("answer");
+    async function ask(text) {
+      q.value = text; ans.className = "answer show"; ans.textContent = "Retrieving + thinking…";
+      try {
+        const r = await fetch("/api/chat?q=" + encodeURIComponent(text));
+        const d = await r.json();
+        if (d.error) { ans.textContent = d.error; return; }
+        ans.innerHTML = "<div>" + d.answer.replace(/\n/g, "<br>") + "</div>" +
+          '<div class="src"><h4>Retrieved chunks</h4>' +
+          (d.sources || []).map(s => '<div>' + (s.similarity*100).toFixed(0) + '% · ' + s.content + '</div>').join("") + "</div>";
+      } catch (e) { ans.textContent = "Request failed — is the server running + ingested?"; }
+    }
+    f.addEventListener("submit", e => { e.preventDefault(); if (q.value.trim()) ask(q.value.trim()); });
+    document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => ask(c.textContent)));
+  </script>
+</body>
+</html>
